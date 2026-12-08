@@ -1,398 +1,250 @@
-# Intelligent Real-Time Trading System 
+<div align="center">
 
-## Overview
+# 📈 Intelligent Real-Time Trading System
 
-An AI-powered, full-stack trading intelligence platform for Indian stock markets (NSE/BSE). It provides real-time trading signals, technical analysis, sentiment monitoring, macro indicator tracking, portfolio management, and risk analysis — all powered by Google Gemini AI and a Python FastAPI backend.
+**An AI-powered, full-stack trading intelligence platform built for Indian equity markets (NSE / BSE).**
+
+Real-time trading signals, client-side technical analysis, sentiment monitoring, macroeconomic tracking, portfolio management, and risk analytics — powered by **Google Gemini 2.5 Flash Lite**, **Next.js 15**, and an optional **Python FastAPI** ML engine.
+
+<p>
+  <img src="https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma" />
+  <img src="https://img.shields.io/badge/PostgreSQL-NeonDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL via NeonDB" />
+  <img src="https://img.shields.io/badge/Clerk-Auth-6C47FF?style=for-the-badge&logo=clerk&logoColor=white" alt="Clerk" />
+  <img src="https://img.shields.io/badge/Gemini_2.5-Flash_Lite-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini AI" />
+  <img src="https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+</p>
+
+[✨ Features](#-key-features) •
+[🏗️ Architecture](#️-system-architecture) •
+[⚡ Quick Start](#-getting-started) •
+[🔌 API Reference](#-api-reference) •
+[🧠 Design Decisions](#-key-design-decisions) •
+[📂 Structure](#-project-structure)
+
+</div>
 
 ---
 
-## Tech Stack
+## 🎯 Overview
+
+The **Intelligent Real-Time Trading System** brings institutional-style market analytics into a modern web dashboard tailored for **51 Indian equities (NIFTY 50 + select stocks)**. It combines deterministic IST-aware live market simulation, pure TypeScript technical indicators, Gemini-backed deep stock and macroeconomic analysis, and an optional Python FastAPI microservice for LSTM-style forecasting and reinforcement learning (RL)–inspired signals.
+
+---
+
+## ✨ Key Features
+
+| Module | Highlights |
+| :--- | :--- |
+| 📊 **Live Market Dashboard** | 3-second polling across 51 NSE/BSE stocks with market overview, top movers, sentiment gauge, and portfolio summary. |
+| 🤖 **AI Trading Signals** | Multi-factor `BUY` / `SELL` / `HOLD` signals scoring technicals, sentiment, and macro factors with targets and stop-loss levels. |
+| 🕯️ **Interactive Charting & TA** | Candlestick charts (`Lightweight Charts`) with SMA20/SMA50 overlays, RSI, MACD, Bollinger Bands, and key support/resistance levels. |
+| 📰 **Market Sentiment Tracker** | 0–100 sentiment gauge, Bullish/Neutral/Bearish distribution, 30-day trend chart, and scored stock-level news feeds. |
+| 🏛️ **Indian Macro Intelligence** | Tracks 14 core Indian indicators (RBI Repo, CPI/WPI, GDP, India VIX, FII/DII flows) with Gemini sector-wise impact analysis. |
+| 💼 **Portfolio & Watchlist** | Live P&L tracking, sector allocation donut charts, position averaging, and quick add/remove workflows. |
+| 🛡️ **Risk & Position Sizing** | Beta, Sharpe, Sortino, Calmar, Max Drawdown, 95% VaR, concentration alerts, and a built-in 1:2 R:R position sizing calculator. |
+| 💬 **Floating AI Assistant** | Context-aware Gemini chat drawer accessible from the sidebar for RSI, MACD, signal interpretation, and portfolio queries. |
+
+---
+
+## 🛠️ Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Framework | Next.js 15 (App Router) |
-| Language | TypeScript |
-| Styling | Tailwind CSS |
-| Auth | Clerk |
-| Database | PostgreSQL via NeonDB |
-| ORM | Prisma |
-| AI | Google Gemini 2.5 Flash Lite |
-| Charts | Recharts, Lightweight Charts |
-| Python Backend | FastAPI + Uvicorn |
-| ML | NumPy (LSTM-like, RL-inspired) |
-| UI Components | Radix UI + shadcn/ui |
-| Animations | Framer Motion |
-| Drag & Drop | dnd-kit |
-| Fonts | Poppins, Roboto Mono |
+| :--- | :--- |
+| **Framework** | Next.js 15 (App Router) |
+| **Language** | TypeScript |
+| **Styling & Typography** | Tailwind CSS, Poppins, Roboto Mono |
+| **UI & Motion** | Radix UI, shadcn/ui (21 base components), Framer Motion, dnd-kit |
+| **Data Visualisation** | Recharts, TradingView Lightweight Charts |
+| **Authentication** | Clerk (`@clerk/nextjs`) |
+| **Database & ORM** | PostgreSQL via NeonDB, Prisma |
+| **Generative AI** | Google Gemini 2.5 Flash Lite (`@google/generative-ai`) |
+| **Python ML Backend** *(Optional)* | FastAPI, Uvicorn, NumPy (LSTM-style & RL-inspired models) |
 
 ---
 
-## Architecture Diagram
+## 🏗️ System Architecture
 
-```
-Browser (Next.js Client)
-        │
-        ▼
-┌─────────────────────────┐
-│   Next.js App Router     │  ← SSR + Client Components
-│   /app/page.tsx          │  ← Landing Page
-│   /app/(auth)/...        │  ← Sign In / Sign Up (Clerk)
-│   /app/(dashboard)/...   │  ← Protected Dashboard Pages
-│   /app/api/...           │  ← Next.js API Routes (Route Handlers)
-└────────────┬────────────┘
-             │
-     ┌───────┴────────┐
-     │                │
-     ▼                ▼
-┌─────────┐    ┌──────────────┐
-│ Gemini  │    │  NeonDB      │
-│ AI API  │    │  (Postgres)  │
-│ (LLM)   │    │  via Prisma  │
-└─────────┘    └──────────────┘
-             │
-             ▼
-┌──────────────────────┐
-│  Python FastAPI      │  ← Optional ML backend (port 8000)
-│  /api/technical-analysis
-│  /api/predict        │
-│  /api/rl-signal      │
-│  /api/sentiment      │
-└──────────────────────┘
+```mermaid
+flowchart TB
+    Client["🖥️ Browser (Next.js Client & Interactive Charts)"]
+
+    subgraph NextJS["⚡ Next.js 15 App Router"]
+        Public["/ Landing Page"]
+        Auth["/(auth) Clerk Sign In & Sign Up"]
+        Dash["/(dashboard) Protected Pages"]
+        API["/api/* Route Handlers"]
+    end
+
+    subgraph External["☁️ Core Services"]
+        Clerk["🔐 Clerk Auth Middleware"]
+        Gemini["✨ Google Gemini 2.5 Flash Lite"]
+        DB[("🐘 NeonDB PostgreSQL via Prisma")]
+    end
+
+    subgraph Python["🐍 Optional Python FastAPI Backend :8000"]
+        PyTA["/api/technical-analysis"]
+        PyPred["/api/predict (LSTM-style)"]
+        PyRL["/api/rl-signal (RL-inspired)"]
+        PySent["/api/sentiment (NLP)"]
+    end
+
+    Client --> NextJS
+    NextJS --> Clerk
+    API --> Gemini
+    API --> DB
+    API -.->|"Optional ML Offload"| Python
 ```
 
----
-
-## Authentication Flow
-
-- Powered by **Clerk** (`@clerk/nextjs`)
-- Root layout wraps entire app in `<ClerkProvider>`
-- `middleware.ts` protects all routes except: `/`, `/sign-in`, `/sign-up`, `/api/stocks`
-- Dashboard routes require authentication via `auth.protect()`
-- `UserButton` from Clerk renders in the header for profile/sign-out
+### 🔐 Authentication Flow
+- Root layout (`app/layout.tsx`) wraps the application in `<ClerkProvider>`.
+- `middleware.ts` protects all routes **except** public endpoints: `/`, `/sign-in`, `/sign-up`, and `/api/stocks`.
+- All `/(dashboard)` routes enforce authentication via `auth.protect()`.
+- Clerk's `UserButton` is integrated into the top header for profile management and sign-out.
 
 ---
 
-## Database Schema (Prisma + PostgreSQL/NeonDB)
+## 🔄 Core Data Flows
 
-### Models
+### 📡 Trading Signal Generation
+
+```mermaid
+flowchart LR
+    Visit["User opens /signals"] --> GetAPI["GET /api/signals"]
+    GetAPI --> Cache{"Cache < 5 min?"}
+    Cache -- "Yes (Hit)" --> Return["Return Cached Signals"]
+    Cache -- "No (Miss)" --> Gen["generateMockSignals() for Top 20 Stocks"]
+    Gen --> Hist["100-Day OHLCV + All TA Indicators"]
+    Hist --> Score["Weighted Technical + Sentiment + Macro Scores"]
+    Score --> Targets["Confidence (40–95%) + Target & Stop-Loss"]
+    Targets --> Return
+```
+
+### 🧠 On-Demand AI Stock Analysis
+
+```mermaid
+flowchart LR
+    Click["Click 'Analyse with AI' on /stocks/[symbol]"] --> PostAPI["POST /api/analysis"]
+    PostAPI --> Local["Quote + 100-Day OHLCV + TA Indicators + Mock Headlines"]
+    Local --> G1["Gemini: analyzeStockSentiment()"]
+    Local --> G2["Gemini: generateTradingSignal()"]
+    Local --> G3["Gemini: analyzeFullStock()"]
+    G1 & G2 & G3 --> Merge["Combined Stock, TA, Sentiment, Signal & Full Report"]
+```
+
+---
+
+## 📱 Application Pages & UI Shell
+
+### 🧭 Persistent Layout Components
+- **`sidebar.tsx`**: Fixed 224px desktop navigation (Dashboard, Stocks, Portfolio, Signals, Sentiment, Macro, Risk), live IST NSE countdown market status indicator (pulsing green when open, red when closed), and a floating **AI Assistant** chat drawer connected to `/api/chat`.
+- **`header.tsx`**: Route-aware page title, instant stock search navigating to `/stocks/[SYMBOL]`, notification bell with 4 mock alerts and *"Mark all as read"*, Clerk `UserButton`, and mobile menu trigger.
+- **`mobile-nav.tsx`**: Responsive sheet/drawer mirroring desktop navigation.
+
+<details>
+<summary><strong>📄 Expand Full Page-by-Page Breakdown (10 Pages)</strong></summary>
+
+<br/>
+
+1. **Landing Page (`/`)**: Public marketing showcase with typewriter hero (*"Ready to Trade Smarter?"*), `InfiniteMovingCards` live signal ticker, key stats (`10+ years`, `100k+ trades`, `100% uptime`, `100+ indicators`), 6 expandable feature cards, tech stack showcase, and Clerk-aware navigation CTAs.
+2. **Authentication (`/sign-in`, `/sign-up`)**: Clerk hosted auth flows with automatic redirect to `/dashboard`.
+3. **Main Dashboard (`/dashboard`)**: Polls `/api/stocks` and `/api/signals` every **3 seconds**; renders Market Overview, Top 5 AI Trading Signals, Sentiment Gauge, Top 5 Gainers/Losers, and Portfolio Summary with skeleton loaders.
+4. **Stock Screener (`/stocks`)**: Live-polled (3s) sortable table of all 51 Indian stocks with symbol/name search, 15-sector filter, signal filter (`ALL` / `BUY` / `SELL` / `HOLD`), and signal total badges.
+5. **Stock Detail (`/stocks/[symbol]`)**: Client-side TA computation on OHLCV history, `Lightweight Charts` candlestick chart with SMA20/SMA50 overlays, RSI & MACD sub-charts, full indicator panel, and an **"Analyse with AI"** trigger (`/api/analysis`) displaying summary, strengths, risks, recommendation, and price target.
+6. **AI Trading Signals (`/signals`)**: Filterable by signal type and confidence tier (`High 75%+` / `Medium` / `Low`), with a **"Generate New"** button (`POST /api/signals`). Displays confidence bars, factor breakdown, target, stop-loss, timeframe, and reasoning.
+7. **Portfolio Manager (`/portfolio`)**: Pre-loaded with 5 default stocks (`RELIANCE`, `TCS`, `HDFCBANK`, `INFY`, `ICICIBANK`). Includes Total Value, Total P&L, Today's P&L, and Invested Amount cards, Recharts sector allocation donut chart, and Add/Remove position modals.
+8. **Market Sentiment (`/sentiment`)**: 0–100 sentiment gauge, Bullish/Neutral/Bearish stock counts, 30-day trend line chart (`Recharts`), stock-wise sentiment table, and recent news feed (up to 10 articles).
+9. **Macro Indicators (`/macro`)**: Tracks **14 Indian macroeconomic indicators** across 4 categories with impact badges (`HIGH`/`MEDIUM`/`LOW`):
+   - **Monetary:** RBI Repo Rate, Reverse Repo, CPI Inflation, WPI Inflation
+   - **Fiscal:** GDP Growth, Fiscal Deficit, IIP
+   - **Trade:** Forex Reserves, Trade Deficit, USD/INR
+   - **Market:** India VIX, FII Flows, DII Flows, 10-yr G-Sec Yield
+   - Includes **"AI Analysis"** (`POST /api/macro`) generating market outlook and impact across 8 sectors (Banking, IT, Pharma, Auto, FMCG, Energy, Metals, Infrastructure).
+10. **Risk Management (`/risk`)**: Portfolio Beta, Sharpe Ratio, Max Drawdown, Annual Volatility, 95% VaR, Sortino Ratio, Calmar Ratio, Beta-based risk rating banner, risk alerts (`CONCENTRATION`, `VOLATILITY`, `DRAWDOWN`), Top Risk Contributors, and an interactive **Position Sizing Calculator** (outputs recommended quantity, investment, risk %, and 1:2 R:R target).
+
+</details>
+
+---
+
+## 🗄️ Database Schema (`Prisma + PostgreSQL / NeonDB`)
 
 | Model | Purpose |
-|---|---|
-| `User` | Synced with Clerk; owns portfolios, watchlists, signals, alerts, trade history |
-| `Stock` | NSE/BSE stock metadata (price, PE, market cap, etc.) |
-| `Portfolio` | User's named portfolio container |
-| `PortfolioItem` | Individual stock holding (symbol, qty, avg buy price) |
-| `Watchlist` | User's named watchlist |
-| `WatchlistItem` | Stock in a watchlist (unique per watchlist) |
-| `TradingSignal` | BUY/SELL/HOLD signal with confidence, scores, target/stop-loss |
-| `NewsArticle` | Article with sentiment score (BULLISH/BEARISH/NEUTRAL) |
-| `MacroIndicator` | GDP, inflation, FII flows, VIX, rates etc. |
-| `Alert` | Price alert per user (ABOVE/BELOW/PERCENT_CHANGE) |
-| `TradeHistory` | Log of BUY/SELL actions with price and qty |
+| :--- | :--- |
+| `User` | Synced with Clerk; owns portfolios, watchlists, signals, alerts, and trade history |
+| `Stock` | NSE/BSE equity metadata (price, P/E ratio, market cap, sector) |
+| `Portfolio` | Named user portfolio container |
+| `PortfolioItem` | Individual stock holding (`symbol`, `qty`, `avg buy price`) |
+| `Watchlist` | Named user watchlist container |
+| `WatchlistItem` | Tracked stock inside a watchlist (unique per watchlist) |
+| `TradingSignal` | `BUY` / `SELL` / `HOLD` signal with confidence, factor scores, target, and stop-loss |
+| `NewsArticle` | Financial news item with sentiment label (`BULLISH` / `BEARISH` / `NEUTRAL`) and score |
+| `MacroIndicator` | Indian macroeconomic metrics (GDP, CPI/WPI, FII flows, VIX, repo rates, etc.) |
+| `Alert` | Per-user price alert (`ABOVE`, `BELOW`, `PERCENT_CHANGE`) |
+| `TradeHistory` | Historical log of `BUY` / `SELL` transactions with execution price and quantity |
 
 ---
 
-## Frontend Structure
+## 🔌 API Reference
 
-```
-app/
-├── layout.tsx              ← Root layout (ClerkProvider, ThemeProvider, fonts)
-├── page.tsx                ← Landing page
-├── globals.css             ← Global styles
-├── (auth)/
-│   ├── sign-in/[...sign-in]/page.tsx
-│   └── sign-up/[...sign-up]/page.tsx
-└── (dashboard)/
-    ├── layout.tsx          ← Dashboard shell (Sidebar + Header)
-    ├── dashboard/page.tsx  ← Main dashboard
-    ├── stocks/
-    │   ├── page.tsx        ← Stock screener
-    │   └── [symbol]/page.tsx ← Individual stock detail
-    ├── portfolio/page.tsx  ← Portfolio manager
-    ├── signals/page.tsx    ← AI trading signals
-    ├── sentiment/page.tsx  ← Market sentiment
-    ├── macro/page.tsx      ← Macro indicators
-    └── risk/page.tsx       ← Risk management
+### ⚡ Next.js Route Handlers (`/app/api`)
 
-components/
-├── layout/
-│   ├── header.tsx          ← Top header (search, notifications, user)
-│   ├── sidebar.tsx         ← Side nav + AI chat panel
-│   └── mobile-nav.tsx      ← Mobile drawer navigation
-├── dashboard/
-│   ├── market-overview.tsx
-│   ├── portfolio-summary.tsx
-│   ├── sentiment-widget.tsx
-│   ├── top-movers.tsx
-│   └── trading-signals-widget.tsx
-├── charts/                 ← Chart components
-├── signals/                ← Signal card components
-├── stocks/                 ← Stock table components
-└── ui/                     ← shadcn/ui base components (21 files)
-```
+| Endpoint | Methods | Description |
+| :--- | :--- | :--- |
+| `/api/stocks` | `GET` | Returns all 51 Indian stocks with live-simulated prices (seeded RNG, 3-second tick during IST market hours). |
+| `/api/signals` | `GET`, `POST` | `GET` returns 5-minute cached signals for top 20 stocks. `POST` accepts `{ symbol }` for a fresh Gemini signal or `{ generateAll: true }` to regenerate all. |
+| `/api/portfolio` | `GET`, `POST`, `DELETE` | Fetch portfolio with live P&L/sector weights, add or average into positions, or remove via `?symbol=XYZ`. |
+| `/api/macro` | `GET`, `POST` | `GET` returns 14 Indian macro indicators. `POST` runs Gemini macro & sector impact analysis. |
+| `/api/sentiment` | `GET` | Generates and scores news across 15 stocks, computing stock-level sentiment, overall score, and a 30-day trend series. |
+| `/api/analysis` | `POST` | Runs a deep-dive analysis for a symbol (quote + TA + Gemini sentiment + Gemini signal + full written report). |
+| `/api/watchlist` | `GET`, `POST`, `DELETE` | In-memory watchlist management (defaults to `RELIANCE`, `TCS`, `HDFCBANK`, `INFY`, `ICICIBANK`). |
+| `/api/chat` | `POST` | Multi-turn Gemini trading assistant tailored for Indian markets, technicals, and portfolio help. |
+
+### 🐍 Optional Python FastAPI Backend (`/python` — Port `8000`)
+
+Configured with CORS for `localhost:3000` and Vercel deployments. Provides extended ML and NLP endpoints:
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/api/technical-analysis` | `POST` | Full Python TA suite (SMA, EMA, RSI, MACD, Bollinger Bands, ATR, Stochastic) from OHLCV data. |
+| `/api/predict` | `POST` | `SimpleLSTMPredictor` — exponential smoothing + linear trend slope price forecasting for horizon $N$ days with decaying confidence intervals. |
+| `/api/rl-signal` | `POST` | `RLSignalGenerator` — extracts 7 features (RSI, price/SMA20, volume ratio, H-L range, 5d momentum, 20d return, volatility) to compute simulated Q-values, action, and confidence (40–95%). |
+| `/api/sentiment` | `POST` | Rule/keyword-based NLP sentiment scoring on headlines (`BULLISH` / `BEARISH` / `NEUTRAL` + key phrases). |
+| `/api/market-status` | `GET` | IST-aware NSE market open/close status. |
+| `/health` | `GET` | Service health check. |
 
 ---
 
-## Page-by-Page Details
+## 📚 Core TypeScript Libraries (`/lib`)
 
-### 1. Landing Page (`/`)
-- Public marketing page
-- Hero section with typewriter effect ("Ready to Trade Smarter?")
-- Live scrolling ticker of mock AI signals (`InfiniteMovingCards`)
-- Stats section: 10+ years, 100k+ trades, 100% uptime, 100+ indicators
-- Interactive feature grid (6 cards, expandable on click): AI Signals, Technical Analysis, Real-Time Sentiment, Macro Indicators, Risk Management, 50+ Indian Stocks
-- Tech stack showcase (Next.js, TypeScript, AI, Prisma, NeonDB, Clerk, FastAPI, Tailwind)
-- CTA section with typewriter animation
-- Clerk-aware: shows Dashboard/Sign Out if logged in, Sign In/Get Started if not
+<details>
+<summary><strong>🧩 Expand Core Library Modules</strong></summary>
 
-### 2. Sign In/Sign Up (`/sign-in`, `/sign-up`)
-- Handled entirely by Clerk's hosted components
-- Redirects to `/dashboard` on success
+<br/>
 
-### 3. Dashboard (`/dashboard`)
-- **Polling:** fetches `/api/stocks` and `/api/signals` every **3 seconds** for live data
-- **Market Overview Widget:** key indices stats, gainers/losers count
-- **Trading Signals Widget:** top 5 AI signals with BUY/SELL/HOLD badges
-- **Sentiment Widget:** overall sentiment score gauge
-- **Top Movers:** top 5 gainers and losers table
-- **Portfolio Summary:** total value, P&L, day P&L
-- Skeleton loading states on all sections
+- **`indian-stocks.ts`**: 51 NSE stocks with base prices and sectors, deterministic `SeededRandom` engine, `getMockStockData()`, `generateHistoricalData()` (OHLCV with upward drift), `getIndianMarketStatus()` (IST-aware), `getTopMovers()`, `searchStocks()`, and `getSectors()`.
+- **`technical-analysis.ts`**: Pure TypeScript implementations of `calculateSMA`, `calculateEMA`, `calculateRSI(14)`, `calculateMACD(12, 26, 9)`, `calculateBollingerBands(20, 2)`, `calculateSupportResistance`, `detectTrend`, `calculateMomentum`, `analyzeVolume`, `generateTechnicalSignal`, `calculateAllIndicators`, and chart data formatters (`prepareChartData`, `prepareRSIData`, `prepareMACDData`).
+- **`gemini.ts`**: Wrapper around `@google/generative-ai` (`gemini-2.5-flash-lite`) exposing `analyzeStockSentiment`, `generateTradingSignal`, `analyzeMacroImpact`, `getMarketSummary`, and `analyzeFullStock` — each with deterministic fallbacks if the API key is absent or a request fails.
+- **`types.ts`**: Complete TypeScript domain interfaces (`StockQuote`, `OHLCVData`, `TechnicalIndicators`, `TradingSignal`, `SentimentAnalysis`, `MacroIndicator`, `Portfolio`, `RiskMetrics`, `PositionSizing`, `ApiResponse<T>`, and chart types).
+- **`utils.ts`**: Currency/price/date formatters, colour helpers (`getChangeColor`, `getSentimentColor`), `generateMockNewsHeadlines`, and `cn` class merger.
 
-### 4. Stock Screener (`/stocks`)
-- Fetches all 51 Indian stocks + signals every **3 seconds**
-- Search bar (by symbol or name)
-- Sector filter dropdown (15 sectors)
-- Signal filter (ALL / BUY / SELL / HOLD)
-- Signal count badges (BUY/SELL/HOLD totals)
-- Full sortable stock table with current price, change, signal, volume
-
-### 5. Individual Stock Detail (`/stocks/[symbol]`)
-- Loads OHLCV data, computes all indicators client-side
-- Candlestick chart (Lightweight Charts) with SMA20/SMA50 overlays
-- RSI chart and MACD chart
-- Technical indicator panel: RSI, MACD, Bollinger Bands, SMA, EMA, support/resistance, trend, momentum
-- "Analyse with AI" button → calls `/api/analysis` → Gemini full analysis
-- Shows AI summary, strengths, risks, recommendation, price target
-
-### 6. Trading Signals (`/signals`)
-- Fetches pre-generated signals from `/api/signals`
-- Filter by: ALL/BUY/SELL/HOLD and ALL/High(75%+)/Medium/Low confidence
-- "Generate New" button triggers `/api/signals` POST to regenerate all signals
-- Cards show: symbol, signal badge, confidence bar, technical/sentiment/macro scores, target price, stop-loss, timeframe, reasoning
-
-### 7. Portfolio (`/portfolio`)
-- Displays holdings table: symbol, qty, avg buy price, CMP, P&L, value
-- Summary cards: Total Value, Total P&L, Today's P&L, Invested Amount
-- Sector allocation donut chart (Recharts PieChart)
-- Add Stock dialog: symbol + qty + avg price → POST `/api/portfolio`
-- Remove stock button → DELETE `/api/portfolio?symbol=XYZ`
-- Default pre-loaded with 5 stocks: RELIANCE, TCS, HDFCBANK, INFY, ICICIBANK
-
-### 8. Market Sentiment (`/sentiment`)
-- Overall sentiment gauge (progress bar, score 0-100)
-- Breakdown: count of Bullish / Neutral / Bearish stocks
-- 30-day sentiment trend line chart (Recharts LineChart)
-- Stock-wise sentiment table: symbol, badge, score, news count
-- Recent News feed: up to 10 articles with source, timestamp, linked symbols
-
-### 9. Macro Indicators (`/macro`)
-- Displays 14 real Indian macroeconomic indicators in 4 categories:
-  - **MONETARY:** RBI Repo Rate, Reverse Repo, CPI Inflation, WPI Inflation
-  - **FISCAL:** GDP Growth, Fiscal Deficit, IIP
-  - **TRADE:** Forex Reserves, Trade Deficit, USD/INR
-  - **MARKET:** India VIX, FII Flows, DII Flows, 10-yr G-Sec Yield
-- Each card shows value, previous value, change, impact badge (HIGH/MEDIUM/LOW), date
-- "AI Analysis" button → POST `/api/macro` → Gemini analyzes all indicators
-- Shows AI market outlook + sector-wise impact (Banking, IT, Pharma, Auto, FMCG, Energy, Metals, Infrastructure)
-
-### 10. Risk Management (`/risk`)
-- Portfolio risk metrics: Beta, Sharpe Ratio, Max Drawdown, Volatility (Annual), VaR 95%, Sortino Ratio, Calmar Ratio
-- Risk rating banner (Low/Moderate/High based on Beta)
-- Risk Alerts panel (CONCENTRATION, VOLATILITY, DRAWDOWN)
-- Top Risk Contributors: per-stock risk with progress bars
-- **Position Sizing Calculator:** Enter symbol, entry price, stop-loss, risk amount → calculates recommended quantity, total investment, risk %, target price (1:2 RR), risk:reward ratio
+</details>
 
 ---
 
-## Backend API Routes (Next.js Route Handlers)
+## ⚡ Getting Started
 
-### `GET /api/stocks`
-Returns all 51 mock Indian stocks with live-simulated prices (seeded RNG, 3-second tick during market hours).
+### 📋 Prerequisites
+- **Node.js** `18+` & **npm**
+- **PostgreSQL** database (e.g., [NeonDB](https://neon.tech))
+- **Clerk** application credentials
+- **Google Gemini API Key** *(optional — deterministic fallbacks engage if omitted)*
+- **Python 3.9+** *(only required for the optional FastAPI ML backend)*
 
-### `GET/POST /api/signals`
-- **GET:** Returns cached signals (refreshed every 5 min). Generates signals for top 20 stocks using technical analysis.
-- **POST `{ symbol }`:** Generates a fresh Gemini AI signal for a specific stock.
-- **POST `{ generateAll: true }`:** Regenerates all signals.
+### 🔑 Environment Variables
 
-### `GET/POST/DELETE /api/portfolio`
-- **GET:** Returns portfolio with live prices, P&L, weights, sector data.
-- **POST:** Add/update a position (averages down/up if already held).
-- **DELETE `?symbol=XYZ`:** Removes a holding.
-
-### `GET/POST /api/macro`
-- **GET:** Returns 14 hardcoded macro indicators.
-- **POST:** Calls Gemini to analyze all indicators → returns overall impact + sector breakdown.
-
-### `GET /api/sentiment`
-Generates mock news for 15 stocks, scores each article (BULLISH/BEARISH/NEUTRAL), computes stock and overall sentiment scores, and a 30-day trend series.
-
-### `POST /api/analysis`
-Full deep-dive analysis for one symbol: stock data + technical indicators + Gemini sentiment from news headlines + Gemini trading signal + Gemini full stock analysis (summary, strengths, risks, recommendation, price target).
-
-### `GET/POST/DELETE /api/watchlist`
-In-memory watchlist management. Default: RELIANCE, TCS, HDFCBANK, INFY, ICICIBANK.
-
-### `POST /api/chat`
-Gemini-powered chat with conversation history. System prompt: Indian markets trading assistant (RSI, MACD, signals, portfolio help).
-
----
-
-## Core Libraries (`/lib`)
-
-### `indian-stocks.ts`
-- 51 NSE stocks (NIFTY 50 + extras) with base prices and sectors
-- `SeededRandom` class: deterministic mock prices (changes every 3s during market hours, frozen after close)
-- `getMockStockData(symbol)` → real-feeling live quote
-- `generateHistoricalData(symbol, days)` → realistic OHLCV with upward drift
-- `getIndianMarketStatus()` → IST-aware market open/close check
-- `getTopMovers()`, `searchStocks()`, `getSectors()`
-
-### `technical-analysis.ts`
-Pure TypeScript implementations of:
-- `calculateSMA(data, period)` — Simple Moving Average
-- `calculateEMA(data, period)` — Exponential Moving Average
-- `calculateRSI(data, period=14)` — Relative Strength Index
-- `calculateMACD(data, fast=12, slow=26, signal=9)` — MACD
-- `calculateBollingerBands(data, period=20, mult=2)` — Bollinger Bands
-- `calculateSupportResistance(highs, lows)` — Key S/R levels
-- `detectTrend(closes)` — UPTREND / DOWNTREND / SIDEWAYS
-- `calculateMomentum(closes)` — 10-day price momentum
-- `analyzeVolume(volumes)` — Volume vs 20-day average
-- `generateTechnicalSignal(indicators)` — Scoring-based BUY/SELL/HOLD
-- `calculateAllIndicators(ohlcv[])` — Computes all of the above in one call
-- `prepareChartData/prepareRSIData/prepareMACDData` — For chart rendering
-
-### `gemini.ts`
-Wrapper around `@google/generative-ai` (model: `gemini-2.5-flash-lite`):
-- `analyzeStockSentiment(symbol, headlines[])` → BULLISH/BEARISH/NEUTRAL + score + reasoning + key factors
-- `generateTradingSignal(stockData)` → BUY/SELL/HOLD + confidence + reasoning + target + stop-loss + timeframe
-- `analyzeMacroImpact(indicators[])` → overall impact + market outlook + per-sector impact
-- `getMarketSummary(stocks[])` → 2-3 sentence professional market summary
-- `analyzeFullStock(symbol, data)` → summary + strengths + risks + recommendation + price target + time horizon
-- All functions have graceful fallbacks if Gemini API key is missing or call fails
-
-### `types.ts`
-Full TypeScript interfaces for: `StockQuote`, `OHLCVData`, `StockDetail`, `TechnicalIndicators`, `MACDData`, `BollingerBands`, `VolumeAnalysis`, `TradingSignal`, `SentimentAnalysis`, `StockSentiment`, `NewsArticle`, `MacroIndicator`, `MacroAnalysis`, `Portfolio`, `PortfolioItem`, `RiskMetrics`, `PositionSizing`, `MarketIndex`, `MarketOverview`, `WatchlistItem`, `ApiResponse<T>`, chart data types.
-
-### `utils.ts`
-Helper functions: `formatPrice`, `formatChange`, `formatCurrency`, `formatDate`, `formatTimeAgo`, `getChangeColor`, `getSentimentColor`, `generateMockNewsHeadlines`, `cn` (class merger).
-
----
-
-## Python FastAPI Backend (`/python`)
-
-An optional auxiliary backend (port 8000) providing more advanced ML capabilities.
-
-### `main.py` — FastAPI Application
-Endpoints:
-- `POST /api/technical-analysis` — Full technical analysis from OHLCV input
-- `POST /api/predict` — Price prediction (horizon N days)
-- `POST /api/rl-signal` — RL-inspired trading signal
-- `POST /api/sentiment` — NLP sentiment from headlines
-- `GET /health` — Health check
-- `GET /api/market-status` — IST-aware market open/close status
-
-CORS configured for `localhost:3000` and Vercel deployments.
-
-### `ml_models.py`
-**SimpleLSTMPredictor:**
-- Exponential smoothing + linear regression trend slope
-- Predicts N future prices with confidence intervals
-- Confidence decreases with horizon length
-
-**RLSignalGenerator:**
-- Extracts 7 features: RSI, price/SMA20 ratio, volume ratio, H-L range, 5d momentum, 20d returns, volatility
-- Simulated Q-values for BUY/SELL/HOLD actions
-- Rule-based policy mimicking RL decision-making
-- Returns action, confidence (40-95%), and reasoning
-
-### `technical_analysis.py`
-Python-side technical analysis (SMA, EMA, RSI, MACD, Bollinger Bands, ATR, Stochastic, etc.) for the FastAPI endpoints.
-
-### `sentiment_analyzer.py`
-Keyword/rule-based sentiment analysis on news headlines. Outputs BULLISH/BEARISH/NEUTRAL with score and key phrases.
-
----
-
-## Layout Components
-
-### `sidebar.tsx`
-- Fixed left sidebar (desktop only, 224px wide)
-- Navigation links: Dashboard, Stocks, Portfolio, Signals, Sentiment, Macro, Risk
-- Active route highlighting
-- **AI Assistant** toggle button at bottom → opens floating chat panel (positioned right of sidebar)
-- Chat panel: full conversation with Gemini via `/api/chat`, message history, Enter to send
-- **Market Status indicator:** live countdown timer showing time until NSE closes (green pulsing dot when open, red when closed)
-
-### `header.tsx`
-- Page title (auto-detected from route)
-- Stock search bar → navigates to `/stocks/[SYMBOL]`
-- **Notification bell** → dropdown panel with 4 mock notifications (BUY/SELL signals, price alerts, market updates), "Mark all as read" clears the badge
-- Clerk `UserButton` (avatar, profile, sign-out)
-- Mobile menu button (hamburger)
-
-### `mobile-nav.tsx`
-- Sheet/drawer navigation for mobile
-- Same nav links as sidebar
-
----
-
-## Data Flow — Signal Generation
-
-```
-User visits /signals
-      │
-      ▼
-GET /api/signals
-      │
-      ├── Cache hit (< 5 min old)? → Return cached signals
-      │
-      └── Cache miss → generateMockSignals()
-              │
-              ├── For each of top 20 stocks:
-              │     generateHistoricalData(symbol, 100 days)
-              │     calculateAllIndicators(historical)
-              │     generateTechnicalSignal(indicators) → BUY/SELL/HOLD + score
-              │     getMockStockData(symbol) → current price
-              │     Compute: technicalScore + sentimentScore + macroScore
-              │     → Weighted overall confidence (40-95%)
-              │     → Target price & stop-loss multipliers
-              └── Returns array of TradingSignal objects
-```
-
-## Data Flow — AI Analysis (Per Stock)
-
-```
-User clicks "Analyse with AI" on /stocks/[symbol]
-      │
-      ▼
-POST /api/analysis { symbol }
-      │
-      ├── getMockStockData(symbol)         ← current quote
-      ├── generateHistoricalData(symbol)   ← 100-day OHLCV
-      ├── calculateAllIndicators(data)     ← all TA indicators
-      ├── generateMockNewsHeadlines()      ← simulated news
-      ├── analyzeStockSentiment() [Gemini] ← BULLISH/BEARISH/NEUTRAL
-      ├── generateTradingSignal() [Gemini] ← BUY/SELL/HOLD + target
-      └── analyzeFullStock() [Gemini]      ← full written analysis
-            │
-            ▼
-      Returns: stock + indicators + sentiment + signal + fullAnalysis + headlines
-```
-
----
-
-## Environment Variables (`.env.local`)
+Create a `.env.local` file in the project root:
 
 ```env
 # Clerk Authentication
@@ -403,92 +255,104 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
 NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
 
-# Database
+# Database (PostgreSQL / NeonDB)
 DATABASE_URL=postgresql://...
 
-# Gemini AI
+# Google Gemini AI
 GEMINI_API_KEY=AIza...
 ```
 
----
-
-## Key Design Decisions
-
-1. **Mock data with seeded RNG:** Stock prices use a deterministic seeded random number generator tied to a 3-second "market tick" so all API responses show the same price for the same stock at the same moment — no inconsistency between API calls.
-
-2. **Market-hours-aware pricing:** The RNG seed is frozen at the last market close price outside of 9:15 AM – 3:30 PM IST on weekdays.
-
-3. **5-minute signal cache:** Signals are cached server-side for 5 minutes to avoid re-computing 20 stocks' worth of technical analysis on every request.
-
-4. **Gemini fallbacks:** Every Gemini call has a deterministic fallback response based on technical indicators alone, so the UI always renders even without an API key.
-
-5. **In-memory portfolio/watchlist:** Currently stored in module-level variables (reset on server restart). Production would use Prisma + PostgreSQL.
-
-6. **Python backend is optional:** The FastAPI ML backend at port 8000 is an extension. The Next.js app works fully standalone using the TypeScript implementations in `/lib`.
-
----
-
-## Running the Project
+### 🚀 Installation & Local Development
 
 ```bash
-# Install dependencies
+# 1. Install frontend & API dependencies
 npm install
 
-# Set up environment variables
+# 2. Configure environment variables
 cp .env.example .env.local
-# Fill in CLERK keys, DATABASE_URL, GEMINI_API_KEY
+# Populate CLERK keys, DATABASE_URL, and GEMINI_API_KEY
 
-# Push database schema
+# 3. Push Prisma schema to PostgreSQL
 npm run db:push
 
-# Run development server
+# 4. Start the Next.js development server (http://localhost:3000)
 npm run dev
-# → http://localhost:3000
+```
 
-# (Optional) Run Python backend
+#### 🐍 Running the Optional Python ML Backend
+
+```bash
 cd python
 pip install -r requirements.txt
 python main.py
-# → http://localhost:8000
+# Runs at http://localhost:8000
 ```
 
--------------------
+---
 
-## Folder Structure Summary
+## 🧠 Key Design Decisions
 
-```
+1. **Deterministic Seeded Market Simulation**: Live prices use a seeded RNG tied to 3-second market ticks so concurrent API requests always return consistent quotes for any symbol at a given timestamp.
+2. **IST Market-Hours Awareness**: Price ticks automatically freeze at the last closing state outside NSE trading hours (**9:15 AM – 3:30 PM IST**, Monday–Friday).
+3. **5-Minute Server-Side Signal Cache**: Prevents redundant 20-stock technical analysis recomputation on every dashboard or screener poll.
+4. **Resilient AI Fallbacks**: Every Gemini integration degrades gracefully to deterministic technical-indicator outputs if `GEMINI_API_KEY` is missing or rate-limited.
+5. **Standalone Next.js Architecture**: The FastAPI Python backend is strictly optional — the web app operates end-to-end using pure TypeScript modules under `/lib`.
+6. **Lightweight Prototyping State**: Portfolio and watchlist mutations currently persist in module-level memory (resetting on server restart), while the complete Prisma schema is ready for full PostgreSQL persistence.
+
+---
+
+## 📂 Project Structure
+
+<details>
+<summary><strong>🗂️ Expand Folder Tree</strong></summary>
+
+```text
 trading-main/
 ├── app/
-│   ├── layout.tsx              # Root layout
-│   ├── page.tsx                # Landing page
-│   ├── globals.css             # Global CSS + Tailwind
-│   ├── (auth)/                 # Clerk auth pages
-│   ├── (dashboard)/            # Protected dashboard pages
-│   └── api/                    # Next.js API route handlers
+│   ├── layout.tsx                  # Root layout (ClerkProvider, ThemeProvider, fonts)
+│   ├── page.tsx                    # Public landing page
+│   ├── globals.css                 # Global styles & Tailwind config
+│   ├── (auth)/
+│   │   ├── sign-in/[...sign-in]/
+│   │   └── sign-up/[...sign-up]/
+│   ├── (dashboard)/
+│   │   ├── layout.tsx              # Protected shell (Sidebar + Header)
+│   │   ├── dashboard/page.tsx      # Main overview dashboard
+│   │   ├── stocks/
+│   │   │   ├── page.tsx            # 51-stock screener
+│   │   │   └── [symbol]/page.tsx   # Deep stock chart & AI analysis
+│   │   ├── portfolio/page.tsx      # Portfolio holdings & allocation
+│   │   ├── signals/page.tsx        # AI trading signals
+│   │   ├── sentiment/page.tsx      # Sentiment & news analytics
+│   │   ├── macro/page.tsx          # Indian macroeconomic tracker
+│   │   └── risk/page.tsx           # Risk metrics & position sizing
+│   └── api/                        # Next.js API Route Handlers
 ├── components/
-│   ├── layout/                 # Sidebar, Header, MobileNav
-│   ├── dashboard/              # Dashboard widgets
-│   ├── charts/                 # Chart components
-│   ├── signals/                # Signal card components
-│   ├── stocks/                 # Stock table components
-│   └── ui/                     # Base UI components (shadcn)
+│   ├── layout/                     # header.tsx, sidebar.tsx, mobile-nav.tsx
+│   ├── dashboard/                  # Market overview, signals, sentiment, top movers, portfolio
+│   ├── charts/                     # Candlestick, RSI, MACD & allocation charts
+│   ├── signals/                    # Signal cards & badges
+│   ├── stocks/                     # Sortable stock tables
+│   └── ui/                         # shadcn/ui primitives (21 files)
 ├── lib/
-│   ├── gemini.ts               # Gemini AI integration
-│   ├── indian-stocks.ts        # Stock data + mock engine
-│   ├── technical-analysis.ts   # All TA indicator functions
-│   ├── types.ts                # TypeScript interfaces
-│   ├── utils.ts                # Helper utilities
-│   └── prisma.ts               # Prisma client singleton
+│   ├── gemini.ts                   # Gemini 2.5 Flash Lite wrapper + fallbacks
+│   ├── indian-stocks.ts            # 51 NSE stocks + seeded live engine
+│   ├── technical-analysis.ts       # Pure TS technical indicators
+│   ├── types.ts                    # Shared TypeScript interfaces
+│   ├── utils.ts                    # Formatting & helper utilities
+│   └── prisma.ts                   # Prisma client singleton
 ├── prisma/
-│   └── schema.prisma           # Database schema
+│   └── schema.prisma               # PostgreSQL database schema
 ├── python/
-│   ├── main.py                 # FastAPI app
-│   ├── technical_analysis.py   # Python TA
-│   ├── ml_models.py            # LSTM + RL models
-│   ├── sentiment_analyzer.py   # NLP sentiment
+│   ├── main.py                     # FastAPI application (port 8000)
+│   ├── ml_models.py                # SimpleLSTMPredictor & RLSignalGenerator
+│   ├── technical_analysis.py       # Python TA computations
+│   ├── sentiment_analyzer.py       # NLP headline sentiment scorer
 │   └── requirements.txt
-├── middleware.ts               # Clerk route protection
+├── middleware.ts                   # Clerk route protection
 ├── next.config.ts
 ├── tailwind.config.ts
 └── package.json
 ```
+
+</details>
